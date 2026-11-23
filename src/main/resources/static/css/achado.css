@@ -328,3 +328,16 @@
 .mock-window { flex-shrink:0; }
 
 .coverage-details { margin:20px 0; }.coverage-details summary { min-height:44px; display:list-item; padding:10px 0; cursor:pointer; font-size:var(--text-small); font-weight:600; }
+
+.report-risk {
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--accent-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  padding: 16px;
+  margin-block: 16px;
+}
+.report-risk[data-level="3"] { border-inline-start-color: var(--medium); }
+.report-risk[data-level="4"],
+.report-risk[data-level="5"] { border-inline-start-color: var(--critical); }
+.report-risk p { margin-top: 6px; }

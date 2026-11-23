@@ -172,20 +172,34 @@
     const summary = document.getElementById('reportSummary');
     summary.replaceChildren(el('h1', '', data.name), el('p', 'mono report-hash', 'SHA-256: ' + data.sha256),
       el('p', 'text-muted', data.filesAnalyzed + ' arquivos · ' + data.findings.length + ' achados · ' + data.durationMs + ' ms · ' + new Date(data.createdAt).toLocaleString('pt-BR')));
+    if (data.riskAssessment) {
+      const risk = data.riskAssessment;
+      const card = el('section', 'report-risk');
+      card.dataset.level = risk.level;
+      card.append(el('h2', '', 'Nível ' + risk.level + ' de 5 · ' + risk.label),
+        el('p', 'text-muted', risk.reason));
+      summary.append(card);
+    }
     const metrics = el('div', 'report-metrics');
     [['critical','Críticos'],['high','Altos'],['medium','Médios'],['low','Baixos']].forEach(([key,label]) => metrics.append(el('span','badge badge-'+key,data[key]+' '+label)));
     summary.append(metrics, el('p','notice','Análise estática limitada. A ausência de achados não garante segurança; indicadores exigem revisão humana. O histórico é preservado no banco após reiniciar o servidor.'));
     const warnings = el('ul', 'report-warnings');
     data.warnings.forEach(w => warnings.append(el('li', '', w)));
     const coverage = el('details', 'coverage-details');
-    coverage.append(el('summary', '', 'Cobertura e limitações (' + data.warnings.length + ')'), warnings);
+    const coverageCounts = {TEXT_SCANNED: 0, PARTIAL: 0, HASH_ONLY: 0};
+    for (const file of data.files) {
+      if (Object.hasOwn(coverageCounts, file.status)) coverageCounts[file.status]++;
+    }
+    const coverageText = coverageCounts.TEXT_SCANNED + ' com análise textual · ' +
+      coverageCounts.PARTIAL + ' parciais · ' + coverageCounts.HASH_ONLY + ' só por hash';
+    coverage.append(el('summary', '', 'Cobertura e limitações'), el('p', 'text-muted', coverageText), warnings);
     summary.append(coverage);
     const actions = el('div', 'report-actions');
     const download = el('a', 'btn btn-primary', 'Baixar relatório JSON');
     download.href = '/api/analyses/' + encodeURIComponent(data.id) + '/report'; download.download = 'goodware-report.json';
     const remove = el('button', 'btn btn-secondary', 'Excluir relatório'); remove.type = 'button';
     remove.addEventListener('click', async () => {
-      if (!window.confirm('Excluir este relatório do histórico local?')) return;
+      if (!window.confirm('Excluir este relatório do seu histórico?')) return;
       remove.disabled = true;
       try { const response = await goodwareFetch('/api/analyses/' + encodeURIComponent(data.id), {method:'DELETE'});
         if (!response.ok) throw new Error('Não foi possível excluir.'); window.location.href = 'painel.html';

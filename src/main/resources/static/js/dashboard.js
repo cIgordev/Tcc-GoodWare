@@ -15,8 +15,11 @@
    for(const item of analyses) {
     const row=el('div','analysis-row');
     const complete=item.status==='COMPLETED';
+    const risk=item.riskAssessment;
+    const findingCount=complete?item.findings.length+' achados':'Sem resultado final';
+    const assessment=risk?'Nível '+risk.level+'/5 · '+findingCount:findingCount;
     row.append(el('span','analysis-name',item.name),el('span','badge '+(complete?'badge-ok':'badge-neutral'),complete?'Concluída':item.status==='RUNNING'?'Em análise':'Falhou'),
-     el('span','badge '+(item.critical?'badge-critical':'badge-neutral'),complete?item.findings.length+' achados':'Sem resultado final'),
+     el('span','badge '+(item.critical?'badge-critical':'badge-neutral'),assessment),
      el('span','analysis-meta',new Date(item.createdAt).toLocaleString('pt-BR')));
     if(complete){const link=el('a','analysis-link','Ver relatório');link.href='achado.html?id='+encodeURIComponent(item.id);row.append(link);}
     if(item.status==='FAILED'){

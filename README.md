@@ -1,5 +1,7 @@
 # GoodWare com autenticação — entrega atual
 
+[Guia da versão atual e da implantação](LEIA-ME.md). A versão inclui o parecer de risco de 1 a 5.
+
 Leia [LEIA-ME-PRIMEIRO.md](LEIA-ME-PRIMEIRO.md) e [guia atual](docs/AUTENTICACAO-E-IMPLANTACAO.md).
 Login real e isolamento implementados; uso público ainda depende das validações operacionais registradas.
 

@@ -13,8 +13,13 @@ public class AuthGateway {
  private final HttpClient client=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NEVER).build();
  private final ObjectMapper mapper; private final String url,key;
  public AuthGateway(ObjectMapper mapper,@Value("${goodware.auth.url}") String url,@Value("${goodware.auth.publishable-key}") String key){
+  if (!url.matches("https://[a-z0-9]+\\.supabase\\.co")) {
+   throw new IllegalArgumentException("GOODWARE_SUPABASE_URL deve ser a origem HTTPS do projeto Supabase.");
+  }
+  if (key.isBlank()) {
+   throw new IllegalArgumentException("Informe a chave pública do projeto Supabase.");
+  }
   this.mapper=mapper;this.url=url;this.key=key;
-  if(!url.equals("https://tvnvjfaxuxwndlsnpiar.supabase.co"))throw new IllegalArgumentException("Projeto Auth não autorizado.");
  }
  public JsonNode login(String email,String password){return call("/token?grant_type=password","POST",Map.of("email",email,"password",password),null);}
  public void signup(String email,String password){call("/signup","POST",Map.of("email",email,"password",password),null);}
