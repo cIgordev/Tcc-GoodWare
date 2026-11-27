@@ -54,7 +54,7 @@
         <div class="section-heading">
           <div>
             <div class="eyebrow">INSPEÇÃO ESTÁTICA</div><h1>Nova análise</h1>
-            <p class="page-intro">Envie um pacote de projeto ou consulte uma análise existente pelo hash.</p>
+            <p class="page-intro">Envie um ZIP ou um arquivo de texto, ou consulte uma análise pelo hash.</p>
           </div>
         </div>
 
@@ -71,10 +71,10 @@
               <path d="M5 18 v3.5 a1.5 1.5 0 0 0 1.5 1.5 h15 a1.5 1.5 0 0 0 1.5 -1.5 V18" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <div class="dropzone-title">Arraste o pacote do projeto ou clique para selecionar</div>
-            <div class="dropzone-hint">Aceito: <span class="mono">.zip</span> — até 100&nbsp;MiB</div>
+            <div class="dropzone-hint">ZIP até 100&nbsp;MiB · Código ou configuração em UTF-8 até 2&nbsp;MiB</div>
             <div class="dropzone-error" id="dropzoneError" role="alert"></div>
           </div>
-          <input type="file" id="fileInput" accept=".zip" hidden />
+          <input type="file" id="fileInput" hidden />
 
           <div class="file-card" id="fileCard">
             <div class="file-card-head">
@@ -109,8 +109,9 @@
           <div class="limits">
             <h2>Limites e tratamento do envio</h2>
             <ul>
-              <li>Formato aceito: .zip (um arquivo por envio; pastas devem ser compactadas).</li>
-              <li>Tamanho máximo: 100&nbsp;MiB.</li>
+              <li>Um arquivo por envio. Para analisar uma pasta inteira, compacte-a em ZIP.</li>
+              <li>Limites: 100&nbsp;MiB para ZIP e 2&nbsp;MiB para arquivos avulsos.</li>
+              <li>Exemplos de arquivos avulsos: .py, .js, .ts, .html, .json, .yaml, .txt e Dockerfile.</li>
               <li>Quantidade de arquivos, profundidade de diretórios e tamanho após extração são limitados no servidor.</li>
               <li>Nomes e caminhos internos do pacote não são confiados: a extração é feita de forma segura.</li>
             </ul>

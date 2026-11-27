@@ -26,20 +26,30 @@ public class AnalysisService {
   String analysisId=null;
   Instant createdAt=Instant.now();
   try {
-   if(multipart.isEmpty())throw new ScanException("Envie um ZIP não vazio.");
-   if(multipart.getSize()>SafeZipReader.MAX_UPLOAD)throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,"O ZIP excede 100 MiB.");
-   String name=Optional.ofNullable(multipart.getOriginalFilename()).orElse("upload.zip");
-   if(!name.toLowerCase(Locale.ROOT).endsWith(".zip"))throw new ScanException("Envie um arquivo .zip.");
-   byte[] archive;
-   try(InputStream in=multipart.getInputStream()) {archive=in.readNBytes(SafeZipReader.MAX_UPLOAD+1);}
-   if(archive.length>SafeZipReader.MAX_UPLOAD)throw new ScanException("O ZIP excede 100 MiB.");
+   if(multipart.isEmpty())throw new ScanException("Envie um arquivo não vazio.");
+   String originalName=Optional.ofNullable(multipart.getOriginalFilename()).orElse("");
+   String name=originalName.replace('\\','/');
+   name=name.substring(name.lastIndexOf('/')+1);
+   boolean zip=name.toLowerCase(Locale.ROOT).endsWith(".zip");
+   String uploadLanguage=language(name);
+   if(!zip && uploadLanguage.equals("binary"))throw new ScanException("Envie um ZIP ou um arquivo de texto de formato suportado.");
+   int limit=zip?SafeZipReader.MAX_UPLOAD:MAX_TEXT;
+   String sizeError=zip?"O ZIP excede 100 MiB.":"O arquivo de texto excede 2 MiB.";
+   if(multipart.getSize()>limit)throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,sizeError);
+   byte[] content;
+   try(InputStream in=multipart.getInputStream()) {content=in.readNBytes(limit+1);}
+   if(content.length>limit)throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,sizeError);
+   String fileName=displayName(name);
+   if(fileName.isBlank() || fileName.equals(".") || fileName.equals(".."))throw new ScanException("Nome de arquivo inválido.");
+   String uploadHash=Hashes.sha256(content);
    analysisId=UUID.randomUUID().toString();
-   repository.start(analysisId,displayName(name),Hashes.sha256(archive),archive.length,createdAt);
-   List<Finding> findings=new ArrayList<>(signatures.scanHash("[pacote ZIP]",Hashes.sha256(archive)));
+   repository.start(analysisId,fileName,uploadHash,content.length,createdAt);
+   List<Finding> findings=new ArrayList<>();
+   if(zip)findings.addAll(signatures.scanHash("[pacote ZIP]",uploadHash));
    List<FileReport> files=new ArrayList<>();
-   new SafeZipReader().read(archive,(path,bytes) -> {
+   SafeZipReader.Visitor inspect=(path,bytes) -> {
     SafeZipReader.checkTime(deadline);
-    String hash=Hashes.sha256(bytes),language=language(path),status="HASH_ONLY",note="Tipo sem regras textuais; verificação SHA-256 realizada.";
+    String hash=Hashes.sha256(bytes),language=zip?language(path):uploadLanguage,status="HASH_ONLY",note="Tipo sem regras textuais; verificação SHA-256 realizada.";
     int before=findings.size();findings.addAll(signatures.scanHash(path,hash));
     if(!language.equals("binary")) {
      if(bytes.length>MAX_TEXT)note="Texto acima de 2 MiB; apenas SHA-256.";
@@ -56,10 +66,13 @@ public class AnalysisService {
       } catch(CharacterCodingException ex) {note="Codificação não UTF-8; apenas SHA-256.";}
      }
     }
+    if(!zip && status.equals("HASH_ONLY"))throw new ScanException("Envie um arquivo de texto UTF-8 válido.");
     if(findings.size()>1000)throw new ScanException("Limite de 1000 achados excedido. Divida o projeto.");
     files.add(new FileReport(path,bytes.length,hash,language,status,note,findings.size()-before));
     SafeZipReader.checkTime(deadline);
-   },deadline);
+   };
+   if(zip)new SafeZipReader().read(content,inspect,deadline);
+   else inspect.accept(fileName,content);
    if(files.isEmpty())throw new ScanException("O ZIP contém somente diretórios.");
    List<String> warnings=new ArrayList<>(List.of("Nenhum achado não garante segurança. Heurísticas não comprovam exploração ou malware.",
     "Análise sem execução, sem consulta externa e sem resolver dependências transitivas. ZIPs internos não são abertos.",
@@ -67,7 +80,7 @@ public class AnalysisService {
    if(signatures.size()==0)warnings.add("Catálogo de ameaças vazio: nenhum hash ou endereço será classificado como ameaça conhecida.");
    if(files.stream().anyMatch(f -> !f.status().equals("TEXT_SCANNED")))warnings.add("Cobertura parcial: consulte o inventário de arquivos e os motivos.");
    warnings.add("Dependências: somente declarações explícitas de log4j-core em pom.xml e CVE-2021-44228; não é auditoria completa de componentes.");
-   AnalysisResult result=new AnalysisResult(analysisId,displayName(name),"COMPLETED",Hashes.sha256(archive),createdAt,
+   AnalysisResult result=new AnalysisResult(analysisId,fileName,"COMPLETED",uploadHash,createdAt,
     files.size(),count(findings,"CRITICAL"),count(findings,"HIGH"),count(findings,"MEDIUM"),count(findings,"LOW"),List.copyOf(findings),List.copyOf(files),List.copyOf(warnings),
     "1.0.0",signatures.version(),signatures.size(),(System.nanoTime()-started)/1_000_000);
    repository.complete(result);

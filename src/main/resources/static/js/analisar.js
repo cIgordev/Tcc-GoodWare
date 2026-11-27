@@ -19,7 +19,8 @@
   // ---------- Configuração ----------
   const LIMITS = {
     maxBytes: 100 * 1024 * 1024, // 100 MB (deve coincidir com o limite do servidor)
-    extensions: ['.zip'],
+    maxTextBytes: 2 * 1024 * 1024,
+    textExtensions: [".java",".js",".jsx",".mjs",".cjs",".ts",".tsx",".py",".php",".rb",".go",".cs",".c",".h",".cpp",".hpp",".sh",".bat",".cmd",".ps1",".json",".xml",".yml",".yaml",".properties",".env",".conf",".config",".txt",".sql",".html",".htm",".pem",".key"],
   };
   const SHA256_REGEX = /^[a-f0-9]{64}$/;
 
@@ -200,7 +201,7 @@
     if (!dt) return;
 
     if (dt.files.length > 1) {
-      showDropError('Envie um único arquivo compactado (.zip).');
+      showDropError('Envie um único arquivo por vez.');
       return;
     }
 
@@ -221,11 +222,14 @@
 
   function validateFile(file) {
     const name = file.name.toLowerCase();
-    if (!LIMITS.extensions.some((ext) => name.endsWith(ext))) {
-      return 'Formato não suportado. Envie um arquivo .zip.';
-    }
+    const zip = name.endsWith('.zip');
+    const text = name === 'dockerfile' || name.startsWith('.env.') ||
+      LIMITS.textExtensions.some((ext) => name.endsWith(ext));
+    if (!zip && !text) return 'Formato não suportado. Envie um ZIP ou um arquivo de texto compatível.';
     if (file.size === 0) return 'O arquivo está vazio.';
-    if (file.size > LIMITS.maxBytes) return 'Arquivo acima do limite de 100 MB.';
+    if (file.size > (zip ? LIMITS.maxBytes : LIMITS.maxTextBytes)) {
+      return zip ? 'ZIP acima do limite de 100 MiB.' : 'Arquivo de texto acima do limite de 2 MiB.';
+    }
     return null;
   }
 

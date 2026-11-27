@@ -25,7 +25,7 @@ public class AnalysisController {
     @ResponseStatus(HttpStatus.CREATED)
     public AnalysisResult analyze(@RequestParam("file") MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Envie um arquivo ZIP não vazio.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Envie um arquivo não vazio.");
         }
         return analysisService.analyze(file);
     }

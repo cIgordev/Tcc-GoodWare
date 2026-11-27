@@ -53,8 +53,18 @@ class AnalysisApiTest {
    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").exists()).andExpect(jsonPath("$.trace").doesNotExist());
  }
  @Test void missingFileAndBadHash()throws Exception {mvc.perform(multipart("/api/analyses")).andExpect(status().isBadRequest());mvc.perform(get("/api/analyses").param("sha256","bad")).andExpect(status().isBadRequest());}
+ @Test void scansStandaloneTextAndRejectsNonUtf8() throws Exception {
+  mvc.perform(multipart("/api/analyses").file(new MockMultipartFile("file","hello.py","text/plain","print('hello')".getBytes())))
+   .andExpect(status().isCreated())
+   .andExpect(jsonPath("$.filesAnalyzed").value(1))
+   .andExpect(jsonPath("$.files[0].path").value("hello.py"))
+   .andExpect(jsonPath("$.files[0].status").value("TEXT_SCANNED"))
+   .andExpect(jsonPath("$.riskAssessment.level").value(1));
+  mvc.perform(multipart("/api/analyses").file(new MockMultipartFile("file","binary.py","text/plain",new byte[]{(byte)0xff})))
+   .andExpect(status().isBadRequest());
+ }
  @Test void wrongExtensionAndEmpty()throws Exception {
-  mvc.perform(multipart("/api/analyses").file(new MockMultipartFile("file","x.txt","text/plain","hello".getBytes()))).andExpect(status().isBadRequest());
+  mvc.perform(multipart("/api/analyses").file(new MockMultipartFile("file","x.pdf","application/pdf","hello".getBytes()))).andExpect(status().isBadRequest());
   mvc.perform(multipart("/api/analyses").file(new MockMultipartFile("file","x.zip","application/zip",new byte[0]))).andExpect(status().isBadRequest());
  }
  @Test void refusesCrossOriginAndRebinding()throws Exception {
