@@ -5,9 +5,6 @@ a { text-decoration: none; }
 .announcement-dot, .eyebrow-dot { width:6px; height:6px; border-radius:50%; background:var(--accent-strong); display:inline-block; }
 .site-header { max-width:var(--content-width); margin:auto; min-height:80px; padding:16px 28px; display:flex; align-items:center; justify-content:space-between; gap:24px; position:relative; z-index:10; border-bottom:1px solid var(--border); }
 .brand { display:inline-flex; align-items:center; gap:10px; font-weight:700; font-size:1.125rem; letter-spacing:-.04em; }
-.brand .brand-mark { display:grid; grid-template-columns:repeat(2,8px); gap:3px; }
-.brand-mark span { width:8px; height:8px; background:var(--accent); border-radius:2px; }
-.brand-mark span:nth-child(2) { opacity:.72; }.brand-mark span:nth-child(3) { opacity:.52; }
 .nav, .header-actions { display:flex; align-items:center; gap:24px; }
 .nav a,.login { color:var(--text-muted); font-size:var(--text-small); }.nav a:hover,.login:hover { color:var(--text); }
 .nav-mobile-only,.menu-toggle { display:none; }
