@@ -12,7 +12,7 @@
 
 .login-context {
   position: relative;
-  background: var(--panel);
+  background: radial-gradient(ellipse at 18% 12%, #3C225D, transparent 65%), var(--panel);
   border-right: 1px solid var(--border);
   padding: var(--space-8) var(--space-7);
   display: flex;
@@ -183,6 +183,6 @@
 .login-form-inner>.badge { display:table; }
 
 #authForm { display: grid; gap: 14px; margin-top: 24px; }
-#authForm input { width: 100%; box-sizing: border-box; border: 1px solid #393942; border-radius: 8px; padding: 12px; background: #15151b; color: #f4f4f5; font: inherit; }
-#authForm input:focus-visible { outline: 2px solid #9b87ff; outline-offset: 2px; }
+#authForm input { width: 100%; box-sizing: border-box; border: 1px solid var(--accent-line); border-radius: var(--radius-sm); padding: 12px; background: var(--panel); color: var(--text); font: inherit; }
+#authForm input:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 #authFeedback { min-height: 2em; }

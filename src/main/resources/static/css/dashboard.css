@@ -16,7 +16,7 @@
   border-left: 2px solid var(--border-soft);
   border-radius: var(--radius-sm);
   padding: var(--space-4);
-  background: var(--panel);
+  background: var(--surface-gradient);
 }
 
 .stat-card[data-tone="critical"] { border-left-color: var(--critical); }

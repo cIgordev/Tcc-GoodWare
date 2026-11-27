@@ -5,20 +5,25 @@
    ============================================================ */
 
 :root {
-  /* Paleta — preto profundo, roxo como identidade, acentos de status */
-  --bg: #0A0A0C;
-  --panel: #17141F;       /* surface: cards, inputs, linhas de lista */
-  --panel-alt: #201B2B;   /* panel: topbar, menus, cabeçalho de tabela */
-  --border: #332C40;
-  --border-soft: #272231;
+  /* Violetas e índigos análogos para as superfícies e a identidade. */
+  --bg: #100D1A;
+  --panel: #1A1528;       /* surface: cards, inputs, linhas de lista */
+  --panel-alt: #251C37;   /* panel: topbar, menus, cabeçalho de tabela */
+  --border: #403052;
+  --border-soft: #30243F;
 
-  --text: #F4F1FF;
-  --text-muted: #A7A0B8;
-  --text-faint: #A7A0B8;
+  --text: #F8F3FF;
+  --text-muted: #C6B9D7;
+  --text-faint: #B9AACD;
 
-  --accent: #7B61FF;              /* primary */
-  --accent-strong: #9B87FF;       /* primary light — hover/ênfase */
-  --accent-dim: rgba(123, 97, 255, 0.14);
+  --accent: #BA9AFF;              /* primary */
+  --accent-strong: #D3BCFF;       /* primary light — hover/ênfase */
+  --accent-dim: rgba(175, 129, 255, 0.16);
+  --accent-line: #8866AF;
+  --accent-ink: #1D1033;
+  --accent-gradient: linear-gradient(108deg, #D0A9FF, #AB9BFF);
+  --surface-gradient: linear-gradient(145deg, var(--panel-alt), var(--panel) 68%);
+  --surface-shadow: 0 20px 48px #09051066;
 
   --info: #5CC8FF;
   --info-dim: rgba(92, 200, 255, 0.12);
@@ -30,9 +35,9 @@
   /* Severidade — reaproveita a paleta de status (sem cores extras) */
   --critical: var(--error);
   --critical-dim: var(--error-dim);
-  --high: #FF97A1;                 /* tom mais claro, mesma família do erro */
-  --high-dim: rgba(255, 151, 161, 0.12);
-  --medium: #F1B55B;
+  --high: #FFAF91;                 /* tom mais claro, mesma família do erro */
+  --high-dim: rgba(255, 175, 145, 0.12);
+  --medium: #FFD281;
   --medium-dim: rgba(241,181,91,.12);
   --low: var(--text-muted);
   --low-dim: rgba(154, 153, 166, 0.12);
@@ -54,7 +59,7 @@
   --space-8: 64px;
 
   --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-md: 16px;
 
   --text-h1: clamp(1.875rem, 3.5vw, 2.75rem);
   --text-h2: clamp(1.25rem, 2vw, 1.5rem);
@@ -75,7 +80,7 @@ html, body {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: radial-gradient(ellipse at 75% 0%, #29183E 0, transparent 42rem), var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -175,8 +180,8 @@ h2 {
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: #0A0A0C;
+  background: var(--accent-gradient);
+  color: var(--accent-ink);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -374,9 +379,8 @@ code, pre { font-family: var(--font-mono); }
 h1, h2, h3 { text-wrap: balance; }
 button, a, input, select, summary { touch-action: manipulation; }
 .btn { min-height: 44px; font-weight: 600; line-height: 1.4; }
-.btn-primary { color: #0A0A0C; }
-.btn-secondary { border-color: #60556F; }
-:focus-visible { outline: 3px solid #B8A8FF; outline-offset: 4px; }
+.btn-secondary { border-color: var(--accent-line); }
+:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 4px; }
 a:not(.btn):hover { text-decoration-thickness: 2px; }
 .brand-mark { font-size: 1.125rem; font-weight: 700; letter-spacing: -.04em; }
 .badge { line-height: 1.5; letter-spacing: 0; }
