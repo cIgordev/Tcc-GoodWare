@@ -25,6 +25,31 @@
     revealItems.forEach((el) => observer.observe(el));
   }
 
+  // Inclinação da prévia, com coordenadas medidas na área fixa.
+  const preview = document.querySelector('.hero-visual');
+  const report = preview?.querySelector('.console');
+  const motion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+  if (preview && report) {
+    function resetTilt() {
+      report.style.removeProperty('--report-rotate-x');
+      report.style.removeProperty('--report-rotate-y');
+    }
+
+    preview.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || !motion.matches) return;
+      const { left, top, width, height } = preview.getBoundingClientRect();
+      const relativeX = (event.clientX - left) / width - 0.5;
+      const relativeY = (event.clientY - top) / height - 0.5;
+      report.style.setProperty('--report-rotate-x', (-relativeY * 16).toFixed(2) + 'deg');
+      report.style.setProperty('--report-rotate-y', (relativeX * 20).toFixed(2) + 'deg');
+    });
+    preview.addEventListener('pointerleave', resetTilt);
+    preview.addEventListener('pointercancel', resetTilt);
+    motion.addEventListener('change', resetTilt);
+    window.addEventListener('blur', resetTilt);
+  }
+
   // ---------- Menu mobile ----------
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.getElementById('primary-nav');
