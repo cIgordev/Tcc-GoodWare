@@ -168,13 +168,13 @@
   }
 }
 
-.login-shell { max-width:1440px; margin:auto; }
+.login-shell { max-width:var(--content-width); margin:auto; }
 .login-context { padding:64px; min-height:720px; }
 .login-context h2 { text-transform:none; font-size:var(--text-hero); letter-spacing:-.05em; }
 .login-context p { font-size:1.125rem; line-height:1.75; }
 .scan-graphic-wrap { opacity:.12; }.ambient-glow,.scan-line { animation:none; }
 .login-principles { padding:0; margin-top:56px; }.login-principles li { font-size:var(--text-small); }
-.login-form-inner { max-width:430px; }.login-form-inner h1 { font-size:2rem; margin-top:20px; }
+.login-form-inner { max-width:480px; }.login-form-inner h1 { font-size:2rem; margin-top:20px; }
 .login-form-inner .text-muted { font-size:1rem; line-height:1.75; margin-top:16px; margin-bottom:24px; }
 .login-footer-link { font-size:var(--text-small); text-align:left; margin:24px 0; }
 .login-form-panel { padding:48px; }

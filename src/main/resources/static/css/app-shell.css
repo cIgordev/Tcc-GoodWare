@@ -134,13 +134,13 @@
 }
 
 /* Shared application layout */
-.topbar { min-height:80px; padding:16px max(24px, calc((100vw - 1120px)/2)); background:var(--bg); }
+.topbar { min-height:80px; padding:16px max(var(--page-gutter), calc((100% - var(--content-width))/2 + var(--page-gutter))); background:var(--bg); }
 .topbar-nav a { min-height:44px; display:flex; align-items:center; padding:10px 16px; font-size:var(--text-small); }
 .topbar-nav a[aria-current="page"] { color:var(--accent-strong); background:var(--accent-dim); }
 .user-avatar { width:auto; height:auto; border-radius:6px; padding:6px 10px; font-family:var(--font-sans); font-size:var(--text-small); }
 .user-menu-trigger { min-height:44px; }
 .user-menu-panel a { padding:12px; font-size:var(--text-small); }
-.app-main { max-width:1120px; padding-top:56px; }
+.app-main { max-width:var(--content-width); padding:56px var(--page-gutter) var(--space-8); }
 .section-heading { align-items:center; gap:24px; }
 .section-heading .btn { flex-shrink:0; }
 .page-intro { max-width:65ch; margin-top:12px; font-size:1rem; line-height:1.7; }

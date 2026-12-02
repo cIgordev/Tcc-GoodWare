@@ -303,9 +303,9 @@
 [hidden] { display: none !important; }
 
 /* Report workspace: stable reading surface, independent scroll for evidence. */
-.showcase-bg { justify-content:flex-start; background:var(--bg); padding:32px 24px 64px; }
-.mock-window { width:min(1180px,100%); animation:none; box-shadow:var(--surface-shadow); }
-.back-link { width:min(1180px,100%); min-height:44px; display:flex; align-items:center; font-size:var(--text-small); }
+.showcase-bg { justify-content:flex-start; background:var(--bg); padding:32px var(--page-gutter) 64px; }
+.mock-window { width:min(var(--content-width),100%); animation:none; box-shadow:var(--surface-shadow); }
+.back-link { width:min(var(--content-width),100%); min-height:44px; display:flex; align-items:center; font-size:var(--text-small); }
 .mock-titlebar { padding:20px 24px; flex-wrap:wrap; }.mock-breadcrumb { min-width:0; overflow-wrap:anywhere; font-size:var(--text-small); }
 .report-summary { padding:32px; }.report-summary h1 { font-size:var(--text-h1); letter-spacing:-.035em; }.report-hash { font-size:.8125rem; margin-bottom:16px; }
 .report-warnings { font-size:var(--text-small); line-height:1.7; padding:20px 20px 20px 36px; background:var(--bg); border-radius:var(--radius-sm); }
