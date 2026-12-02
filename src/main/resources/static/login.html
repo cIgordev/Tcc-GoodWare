@@ -12,108 +12,47 @@
 <body>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
 
-  <main class="login-shell" id="main" tabindex="-1">
+  <header class="login-header">
+    <a href="index.html" class="brand-mark" aria-label="GoodWare — início">
+      <img class="brand-icon" src="img/goodware-logo.webp" width="34" height="34" alt="" />
+      <span>GoodWare</span>
+    </a>
+  </header>
 
-    <!-- Painel de contexto da marca -->
-    <section class="login-context">
-      <div class="scan-graphic-wrap" aria-hidden="true">
-        <svg viewBox="0 0 480 640" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="1" cy="1" r="1" fill="#232329" />
-            </pattern>
-            <clipPath id="scanClip">
-              <rect x="70" y="60" width="220" height="280" rx="4" />
-            </clipPath>
-            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#7B61FF" stop-opacity="0.55" />
-              <stop offset="100%" stop-color="#7B61FF" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-          <rect width="480" height="640" fill="url(#dotgrid)" opacity="0.5" />
+  <main class="login-main" id="main" tabindex="-1">
+    <div class="login-shell">
+      <aside class="login-context" aria-labelledby="login-context-title">
+        <h2 id="login-context-title">Inspecione código <em>antes de executar.</em></h2>
+        <p>Envie um arquivo ou projeto e veja quais trechos merecem revisão.</p>
+        <ul class="login-features">
+          <li><strong>Análise estática</strong><span>O GoodWare lê os arquivos enviados sem executar o código.</span></li>
+          <li><strong>Parecer de 1 a 5</strong><span>O relatório indica a severidade e mostra as evidências.</span></li>
+        </ul>
+      </aside>
 
-          <!-- glow ambiente: sugere sistema ativo, sem chamar atenção -->
-          <circle class="ambient-glow" cx="330" cy="150" r="150" fill="url(#glow)" />
+      <section class="login-form-panel" aria-labelledby="login-title">
+        <h1 id="login-title">Entre no GoodWare</h1>
+        <p class="login-description">Acesse suas análises e seus relatórios privados.</p>
 
-          <!-- pilha de arquivos -->
-          <rect x="90" y="100" width="220" height="280" rx="4" fill="#15151B" stroke="#232329" />
-          <rect x="78" y="82" width="220" height="280" rx="4" fill="#101014" stroke="#232329" />
-          <rect x="66" y="64" width="220" height="280" rx="4" fill="#0B0B0D" stroke="#2A2A33" stroke-width="1.5" />
-
-          <!-- linhas de "código" dentro do arquivo -->
-          <g stroke="#232329" stroke-width="3" stroke-linecap="round">
-            <line x1="92" y1="110" x2="200" y2="110" />
-            <line x1="92" y1="128" x2="250" y2="128" />
-            <line x1="92" y1="146" x2="180" y2="146" />
-            <line x1="92" y1="164" x2="230" y2="164" />
-            <line x1="92" y1="182" x2="160" y2="182" />
-          </g>
-
-          <!-- marcador de achado -->
-          <circle cx="250" cy="164" r="5" fill="#FF6B78" />
-
-          <!-- linha de varredura -->
-          <g clip-path="url(#scanClip)">
-            <rect class="scan-line" x="66" y="64" width="220" height="3" fill="#9B87FF" />
-          </g>
-
-          <!-- selo de verificação -->
-          <g transform="translate(310, 340)">
-            <circle r="26" fill="#0B0B0D" stroke="#232329" />
-            <path d="M-9 0 L-2 8 L11 -9" stroke="#55D48A" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-          </g>
-        </svg>
-      </div>
-
-      <div class="login-context-top">
-        <a href="index.html" class="brand-mark">
-          <img class="brand-icon" src="img/goodware-logo.webp" width="34" height="34" alt="" />
-          <span>GoodWare</span>
-        </a>
-        <h2>Inspecione antes de confiar.</h2>
-        <p>Envie um pacote de projeto e receba um relatório explicável de riscos — sem executar uma linha do código enviado.</p>
-      </div>
-
-      <ul class="login-principles">
-        <li>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7 L5.5 10.5 L12 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          Nenhum arquivo enviado é executado durante a análise.
-        </li>
-        <li>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7 L5.5 10.5 L12 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          Cada achado separa evidência de conclusão.
-        </li>
-        <li>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7 L5.5 10.5 L12 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          Retenção mínima de dados dos projetos analisados.
-        </li>
-      </ul>
-    </section>
-
-    <!-- Painel do formulário -->
-    <section class="login-form-panel">
-      <div class="login-form-inner">
-        <a href="index.html" class="brand-mark">
-          <img class="brand-icon" src="img/goodware-logo.webp" width="34" height="34" alt="" />
-          <span>GoodWare</span>
-        </a>
-
-        <span class="badge badge-neutral">Sua conta GoodWare</span>
-        <h1>Entre para analisar.</h1>
-        <p class="text-muted">Seu histórico e seus relatórios ficam disponíveis somente para sua conta.</p>
         <form id="authForm">
-          <label for="email">Email</label>
-          <input class="input" id="email" name="email" type="email" maxlength="254" autocomplete="username" required>
-          <label for="password">Senha</label>
-          <input class="input" id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
-          <button class="btn btn-primary btn-block" type="submit" value="login">Entrar</button>
-          <button class="btn btn-block" type="submit" value="signup">Criar conta</button>
+          <div class="login-field">
+            <label for="email">E-mail</label>
+            <input class="input" id="email" name="email" type="email" maxlength="254" autocomplete="username" required />
+          </div>
+          <div class="login-field">
+            <label for="password">Senha</label>
+            <input class="input" id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required />
+          </div>
+          <div class="login-actions">
+            <button class="btn btn-primary" type="submit" value="login">Entrar</button>
+            <button class="btn btn-secondary" type="submit" value="signup">Criar conta</button>
+          </div>
           <p id="authFeedback" role="status" aria-live="polite"></p>
         </form>
-        <p class="login-footer-link">Ao criar uma conta, confirme seu email antes de entrar. A sessão dura até 30 minutos.</p>
-      </div>
-    </section>
 
+        <p class="login-note">Ao criar uma conta, confirme seu e-mail antes de entrar.</p>
+      </section>
+    </div>
   </main>
   <script src="js/login.js" defer></script>
 </body>
