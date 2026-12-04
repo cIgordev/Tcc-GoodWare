@@ -88,7 +88,7 @@ public class AnalysisService {
    warnings.add("Verificação Maven local limitada ao log4j-core declarado e ao aviso CVE-2021-44228.");
    if(checkOsv) {
     if(npmLock.isEmpty())warnings.add("OSV: nenhum package-lock.json legível encontrado.");
-    else if(deadline-System.nanoTime()<6_000_000_000L)warnings.add("OSV: tempo restante insuficiente para a consulta.");
+    else if(deadline-System.nanoTime()<9_000_000_000L)warnings.add("OSV: tempo restante insuficiente para a consulta.");
     else for(var lock:npmLock.entrySet()) {
      var checked=osv.scan(lock.getKey(),lock.getValue());
      int available=1000-findings.size();

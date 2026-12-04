@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -13,6 +15,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +25,7 @@ public final class OsvDependencyScanner {
     private static final URI ENDPOINT = URI.create("https://api.osv.dev/v1/querybatch");
     private static final int MAX_PACKAGES = 200;
     private static final int MAX_RESULTS = 100;
+    private static final int MAX_REGISTRY_CHECKS = 20;
     private final ObjectMapper json;
     private final HttpClient client;
 
@@ -42,6 +47,7 @@ public final class OsvDependencyScanner {
     }
 
     public Result scan(String path, String content) {
+        Result registry = skipped("");
         try {
             JsonNode lock = json.readTree(content);
             if (lock == null || !lock.isObject()) return skipped("package-lock.json inválido.");
@@ -77,6 +83,7 @@ public final class OsvDependencyScanner {
             }
             if (selected.isEmpty()) return skipped("Nenhuma dependência elegível do registro público npm encontrada pelo OSV.");
             var dependencies = List.copyOf(selected);
+            registry = checkRegistry(path, dependencies);
             var queries = dependencies.stream().map(dep -> Map.of("package",
                     Map.of("ecosystem", "npm", "name", dep.name()), "version", dep.version())).toList();
             var request = HttpRequest.newBuilder(ENDPOINT).timeout(Duration.ofSeconds(5))
@@ -85,11 +92,11 @@ public final class OsvDependencyScanner {
                     .build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200 || response.body().length() > 1_000_000) {
-                return skipped("Consulta ao OSV indisponível ou resposta acima do limite.");
+                return withRegistry(registry, List.of(), "Consulta ao OSV indisponível ou resposta acima do limite.");
             }
             JsonNode results = json.readTree(response.body()).path("results");
             if (!results.isArray() || results.size() != dependencies.size()) {
-                return skipped("O OSV não retornou uma resposta válida para as dependências.");
+                return withRegistry(registry, List.of(), "O OSV não retornou uma resposta válida para as dependências.");
             }
             var findings = new ArrayList<Finding>();
             for (int i = 0; i < dependencies.size(); i++) {
@@ -102,20 +109,62 @@ public final class OsvDependencyScanner {
                         partial = true;
                         continue;
                     }
-                    findings.add(Evidence.finding("GW-OSV-" + id, "DEPENDENCY_ADVISORY", "MEDIUM", "HIGH",
-                            "Aviso OSV para " + dep.name(), path, null, dep.name() + "@" + dep.version() + " · " + id,
-                            "A versão declarada corresponde ao aviso. Severidade média é a prioridade de triagem do GoodWare.",
+                    boolean malicious = id.matches("MAL-[0-9]{4}-[0-9]+");
+                    findings.add(Evidence.finding("GW-OSV-" + id, "DEPENDENCY_ADVISORY", malicious ? "HIGH" : "MEDIUM", "HIGH",
+                            (malicious ? "Versão sinalizada como maliciosa pelo OSV: " : "Aviso OSV para ") + dep.name(),
+                            path, null, dep.name() + "@" + dep.version() + " · " + id,
+                            malicious ? "O aviso classifica esta versão da dependência como maliciosa. O arquivo local não foi verificado por assinatura."
+                                    : "A versão declarada corresponde ao aviso. Severidade média é a prioridade de triagem do GoodWare.",
                             "Consulte https://osv.dev/vulnerability/" + id + " para verificar impacto e versões corrigidas."));
                 }
             }
-            return new Result(findings.stream().distinct().toList(), "OSV consultado para " + dependencies.size()
+            return withRegistry(registry, findings, "OSV consultado para " + dependencies.size()
                     + " dependências npm." + (partial ? " Cobertura parcial: entradas ou avisos foram omitidos." : ""));
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            return skipped("Consulta ao OSV interrompida.");
+            return withRegistry(registry, List.of(), "Consulta ao OSV interrompida.");
         } catch (IOException ex) {
-            return skipped("Consulta ao OSV indisponível ou package-lock.json inválido.");
+            return withRegistry(registry, List.of(), "Consulta ao OSV indisponível ou package-lock.json inválido.");
         }
+    }
+
+    private Result checkRegistry(String path, List<PackageVersion> dependencies) {
+        var checked = dependencies.stream().limit(MAX_REGISTRY_CHECKS).toList();
+        var requests = new ArrayList<CompletableFuture<Integer>>();
+        for (var dep : checked) {
+            String name = URLEncoder.encode(dep.name(), StandardCharsets.UTF_8);
+            String version = URLEncoder.encode(dep.version(), StandardCharsets.UTF_8);
+            var request = HttpRequest.newBuilder(URI.create("https://registry.npmjs.org/" + name + "/" + version))
+                    .timeout(Duration.ofSeconds(3)).GET().build();
+            requests.add(client.sendAsync(request, HttpResponse.BodyHandlers.discarding())
+                    .thenApply(HttpResponse::statusCode).completeOnTimeout(0, 3, TimeUnit.SECONDS)
+                    .exceptionally(error -> 0));
+        }
+        var findings = new ArrayList<Finding>();
+        int unavailable = 0;
+        for (int i = 0; i < checked.size(); i++) {
+            var dep = checked.get(i);
+            int status = requests.get(i).join();
+            if (status == 404) {
+                findings.add(Evidence.finding("GW-NPM-VERSION-NOT-FOUND", "SUSPICIOUS_INDICATOR", "MEDIUM", "MEDIUM",
+                        "Versão não encontrada no npm público: " + dep.name(), path, null,
+                        dep.name() + "@" + dep.version() + " · registro npm respondeu HTTP 404",
+                        "A versão não está disponível no registro consultado. Pode ser erro de nome ou versão, remoção ou restrição de acesso.",
+                        "Confira nome, versão e origem no manifest antes de instalar. Use uma dependência de origem confiável."));
+            } else if (status != 200) {
+                unavailable++;
+            }
+        }
+        return new Result(List.copyOf(findings), "Registro npm: " + (checked.size() - unavailable)
+                + " de " + dependencies.size() + " versões consultadas com resposta conclusiva."
+                + (unavailable > 0 || checked.size() < dependencies.size() ? " Cobertura parcial." : ""));
+    }
+
+    private static Result withRegistry(Result registry, List<Finding> osvFindings, String osvCoverage) {
+        var combined = new ArrayList<>(osvFindings);
+        combined.addAll(registry.findings());
+        return new Result(combined.stream().distinct().toList(),
+                (registry.coverage().isEmpty() ? "" : registry.coverage() + " ") + osvCoverage);
     }
 
     private static Result skipped(String reason) {
