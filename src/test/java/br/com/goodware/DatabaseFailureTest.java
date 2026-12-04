@@ -16,7 +16,7 @@ class DatabaseFailureTest {
  @Test void unavailableDatabaseNeverReturnsSuccessfulAnalysis()throws Exception {
   var repository=mock(AnalysisRepository.class);
   doThrow(new DataAccessResourceFailureException("secret-connection-detail")).when(repository).start(anyString(),anyString(),anyString(),anyLong(),any());
-  var service=new AnalysisService(mock(StaticRuleService.class),mock(SignatureService.class),repository,mock(br.com.goodware.engine.OsvDependencyScanner.class));
+  var service=new AnalysisService(mock(StaticRuleService.class),mock(SignatureService.class),repository,new br.com.goodware.engine.OsvDependencyScanner(new com.fasterxml.jackson.databind.ObjectMapper()));
   var file=new MockMultipartFile("file","synthetic.zip","application/zip",ZipFixtures.zip(java.util.Map.of("a.java","class A {}".getBytes())));
   assertThrows(DataAccessResourceFailureException.class,()->service.analyze(file));
   verify(repository,never()).complete(any());
