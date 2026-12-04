@@ -19,8 +19,12 @@ public class AnalysisService {
  private final Semaphore gate=new Semaphore(1);
  private final StaticRuleService rules;
  private final SignatureService signatures;
- public AnalysisService(StaticRuleService rules,SignatureService signatures,br.com.goodware.persistence.AnalysisRepository repository){this.rules=rules;this.signatures=signatures;this.repository=repository;}
+ private final OsvDependencyScanner osv;
+ public AnalysisService(StaticRuleService rules,SignatureService signatures,br.com.goodware.persistence.AnalysisRepository repository,OsvDependencyScanner osv){this.rules=rules;this.signatures=signatures;this.repository=repository;this.osv=osv;}
  public AnalysisResult analyze(MultipartFile multipart) throws IOException {
+  return analyze(multipart,false);
+ }
+ public AnalysisResult analyze(MultipartFile multipart, boolean checkOsv) throws IOException {
   if(!gate.tryAcquire())throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"Uma análise está em andamento. Aguarde e tente novamente.");
   long started=System.nanoTime(),deadline=started+30_000_000_000L;
   String analysisId=null;
@@ -47,6 +51,7 @@ public class AnalysisService {
    List<Finding> findings=new ArrayList<>();
    if(zip)findings.addAll(signatures.scanHash("[pacote ZIP]",uploadHash));
    List<FileReport> files=new ArrayList<>();
+   Map<String,String> npmLock=new LinkedHashMap<>();
    SafeZipReader.Visitor inspect=(path,bytes) -> {
     SafeZipReader.checkTime(deadline);
     String hash=Hashes.sha256(bytes),language=zip?language(path):uploadLanguage,status="HASH_ONLY",note="Tipo sem regras textuais; verificação SHA-256 realizada.";
@@ -58,6 +63,7 @@ public class AnalysisService {
        String text=StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString();
        if(text.indexOf('\0')>=0)note="Conteúdo binário detectado; apenas SHA-256.";
        else {
+        if(checkOsv && npmLock.isEmpty() && OsvDependencyScanner.isLockfile(path))npmLock.put(path,text);
         findings.addAll(rules.scanText(path,language,text));findings.addAll(signatures.scanText(path,text));
         boolean longLines=text.lines().anyMatch(l -> l.length()>4096);
         status=longLines?"PARTIAL":"TEXT_SCANNED";
@@ -75,11 +81,27 @@ public class AnalysisService {
    else inspect.accept(fileName,content);
    if(files.isEmpty())throw new ScanException("O ZIP contém somente diretórios.");
    List<String> warnings=new ArrayList<>(List.of("Nenhum achado não garante segurança. Heurísticas não comprovam exploração ou malware.",
-    "Análise sem execução, sem consulta externa e sem resolver dependências transitivas. ZIPs internos não são abertos.",
+    "Análise sem execução nem instalação de dependências. ZIPs internos não são abertos.",
     "Relatórios persistidos no banco PostgreSQL; exclusão manual pelo proprietário."));
    if(signatures.size()==0)warnings.add("Catálogo de ameaças vazio: nenhum hash ou endereço será classificado como ameaça conhecida.");
    if(files.stream().anyMatch(f -> !f.status().equals("TEXT_SCANNED")))warnings.add("Cobertura parcial: consulte o inventário de arquivos e os motivos.");
-   warnings.add("Dependências: somente declarações explícitas de log4j-core em pom.xml e CVE-2021-44228; não é auditoria completa de componentes.");
+   warnings.add("Verificação Maven local limitada ao log4j-core declarado e ao aviso CVE-2021-44228.");
+   if(checkOsv) {
+    if(npmLock.isEmpty())warnings.add("OSV: nenhum package-lock.json legível encontrado.");
+    else if(deadline-System.nanoTime()<6_000_000_000L)warnings.add("OSV: tempo restante insuficiente para a consulta.");
+    else for(var lock:npmLock.entrySet()) {
+     var checked=osv.scan(lock.getKey(),lock.getValue());
+     int available=1000-findings.size();
+     var additional=checked.findings().stream().limit(available).toList();
+     findings.addAll(additional);
+     warnings.add(checked.coverage());
+     if(additional.size()<checked.findings().size())warnings.add("OSV: alguns avisos ficaram fora do limite de achados.");
+     if(files.stream().filter(f->OsvDependencyScanner.isLockfile(f.path())).count()>1)
+      warnings.add("OSV: somente o primeiro package-lock.json legível foi consultado.");
+     files.replaceAll(f->f.path().equals(lock.getKey()) ? new FileReport(f.path(),f.size(),f.sha256(),
+      f.language(),f.status(),f.note()+" "+checked.coverage(),f.findings()+additional.size()) : f);
+    }
+   }
    AnalysisResult result=new AnalysisResult(analysisId,fileName,"COMPLETED",uploadHash,createdAt,
     files.size(),count(findings,"CRITICAL"),count(findings,"HIGH"),count(findings,"MEDIUM"),count(findings,"LOW"),List.copyOf(findings),List.copyOf(files),List.copyOf(warnings),
     "1.0.0",signatures.version(),signatures.size(),(System.nanoTime()-started)/1_000_000);

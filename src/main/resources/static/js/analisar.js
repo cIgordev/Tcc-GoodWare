@@ -354,6 +354,7 @@
     try {
       const formData = new FormData();
       formData.append('file', selectedFile);
+      formData.append('checkOsv', String($('checkOsv').checked));
       const response = await goodwareFetch('/api/analyses', { method: 'POST', body: formData });
       if (!response.ok) {
         let message = 'Erro HTTP ' + response.status;

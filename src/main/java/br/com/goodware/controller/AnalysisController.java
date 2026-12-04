@@ -23,11 +23,11 @@ public class AnalysisController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public AnalysisResult analyze(@RequestParam("file") MultipartFile file) throws IOException {
+    public AnalysisResult analyze(@RequestParam("file") MultipartFile file, @RequestParam(defaultValue="false") boolean checkOsv) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Envie um arquivo não vazio.");
         }
-        return analysisService.analyze(file);
+        return analysisService.analyze(file, checkOsv);
     }
 
     @GetMapping
